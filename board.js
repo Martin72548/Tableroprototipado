@@ -974,6 +974,22 @@ function removeEmptyStoryboardCards(data){
   data.items=data.items.filter(item=>!removed.has(item.id));
   data.edges=data.edges.filter(([from,to])=>!removed.has(from)&&!removed.has(to));
 }
+function fillStoryboardDescriptions(data){
+  const descriptions=[
+    'En en calabozo.',
+    'Moviendo objetos en busca de indicios.',
+    '¡Acá hay algo!',
+    '¡Lo encontré!',
+    'Paso a la escena siguiente.'
+  ];
+  storyboardPhotos.forEach((src,index)=>{
+    const photo=data.items.find(item=>item.section==='cards'&&item.type==='image'&&item.src===src);
+    if(!photo)return;
+    const description=data.items.find(item=>item.section===photo.section&&item.type==='box'&&
+      item.x===photo.x&&item.y===photo.y+photo.h+16&&item.w===photo.w&&item.text.trim()==='Escribí aquí');
+    if(description)Object.assign(description,{text:descriptions[index],fontSize:8});
+  });
+}
 function correctTeachingSheet(data){
   for(const item of data.items){
     if(item.section!=='ped'||item.layout!=='reading')continue;
@@ -1092,7 +1108,7 @@ function matchFlowLayout(data){
     if(item)place(item,1299,[113,214,314,415,514,615][index],167,index===2?92:66);
   }
 }
-const key='tablero-prototipado-v78';
+const key='tablero-prototipado-v79';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1190,7 +1206,8 @@ const versions=[
   ['tablero-prototipado-v74',finalizeCover],
   ['tablero-prototipado-v75',correctTeachingSheet],
   ['tablero-prototipado-v76',matchMoodboardLayout],
-  ['tablero-prototipado-v77',matchFlowLayout]
+  ['tablero-prototipado-v77',matchFlowLayout],
+  ['tablero-prototipado-v78',fillStoryboardDescriptions]
 ];
 let state=readBoard(key);
 if(!state){
