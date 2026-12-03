@@ -1302,6 +1302,7 @@ function render(){
     if(sectionMarkers.has(item.id)||(visibleIds&&!visibleIds.has(item.id)))return;
     const el=document.createElement('div');
     el.className='item '+item.type+(selected===item.id||origin===item.id?' selected':'');
+    if(item.section==='flow'&&item.fontSize<=4&&item.type!=='text')el.classList.add('flow-route-node');
     const backdrop=item.type==='frame'||item.type==='panel'||
       (!item.text.trim()&&item.fill===cream&&item.w>=150&&item.h>=100);
     if(backdrop)el.classList.add('board-backdrop');
