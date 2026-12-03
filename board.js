@@ -974,7 +974,20 @@ function removeEmptyStoryboardCards(data){
   data.items=data.items.filter(item=>!removed.has(item.id));
   data.edges=data.edges.filter(([from,to])=>!removed.has(from)&&!removed.has(to));
 }
-const key='tablero-prototipado-v75';
+function correctTeachingSheet(data){
+  for(const item of data.items){
+    if(item.section!=='ped'||item.layout!=='reading')continue;
+    if(item.text.startsWith('🔍')){
+      item.text='🔍\n\nLos contenidos son : elementos de codicología · Cantar de gesta · Lírica profana (trovadores) · Novela cortés · Lengua francesa (comprensión lectora, comprensión auditiva y práctica del oral situado). Las dificultad es la de acercar a los estudiantes a los contenidos relacionados con sociedades, ideas, comportamientos y modos de expresión que deben tratar de comprender sin juzgar desde su posición de sujetos del siglo XXI. Es necesario poder profundizar en el conocimiento de la lengua en la que se dicta la materia y la del corpus literario (francés), y para la comunicación y el intercambio dentro del aula. Otro desafío es el acto de lectura en sí mismo: lograr mayor motivación para la lectura, comprensión y análisis de textos. Ayudar a que interioricen informaciones que aparecen en principio desconectadas de su cotidianeidad.';
+      item.fontSize=7.75;
+    }else if(item.text.startsWith('📝')){
+      item.text=item.text.replace('Justificar sus tomas de decisiones','Justificar oralmente sus tomas de decisiones');
+    }else if(item.text.startsWith('🚀')){
+      item.text='🚀\n\nDe momento es un Web site interactivo que integra imágenes 360°, audio, video y una narrativa guía. El objetivo a mediano o largo plazo sería hacerlo realidad virtual o que sirva de modelo para otros trabajos en RV.';
+    }
+  }
+}
+const key='tablero-prototipado-v76';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1069,7 +1082,8 @@ const versions=[
   ['tablero-prototipado-v71',addAssignmentLink],
   ['tablero-prototipado-v72',labelAssignmentLink],
   ['tablero-prototipado-v73',simplifySequenceEnding],
-  ['tablero-prototipado-v74',finalizeCover]
+  ['tablero-prototipado-v74',finalizeCover],
+  ['tablero-prototipado-v75',correctTeachingSheet]
 ];
 let state=readBoard(key);
 if(!state){
