@@ -1034,7 +1034,65 @@ function matchMoodboardLayout(data){
     return bendOffset?[from,to,{...style,curved:true,color:'#607b91',width:2,bendOffset}]:style?[from,to,style]:[from,to];
   });
 }
-const key='tablero-prototipado-v77';
+function matchFlowLayout(data){
+  const flow=data.items.filter(item=>item.section==='flow');
+  if(!flow.length)return;
+  const legend=flowLegendItems(flow);
+  const removed=new Set(flow.filter(item=>!legend.includes(item)).map(item=>item.id));
+  data.items=data.items.filter(item=>!removed.has(item.id));
+  data.edges=data.edges.filter(([from,to])=>!removed.has(from)&&!removed.has(to));
+  const originY=Math.min(...flow.map(item=>item.y));
+  const place=(item,x,y,w,h)=>Object.assign(item,{x:(x-26)/2.4,y:originY+(y-8)/2.4,w:w/2.4,h:h/2.4});
+  const nodes={};
+  const add=(name,type,rect,text,fill,fontSize,ink='#172638',src)=>{
+    const item={id:crypto.randomUUID(),type,section:'flow',text,fill,ink,fontSize,src};
+    place(item,...rect);
+    data.items.push(item);
+    nodes[name]=item;
+  };
+  add('heading','panel',[54,37,382,122],'Flujo de navegación',navy,12,orange);
+  add('ship','image',[464,56,218,99],'Barco a vapor de cuatro chimeneas',navy,8,white,steamshipImage);
+  add('start','terminal',[61,213,159,58],'Se entra por la puerta principal del castillo y lo sobrevolamos hasta la ventana del calabozo en donde empieza nuestro recorrido.',orange,4);
+  add('cell','action',[284,211,222,68],'Intenta abrir la puerta del calabozo, lee y comprende un pergamino, busca la llave escondida en el calabozo, recorre el castillo buscando la salida.','#c6eee9',3.5);
+  add('snakes','decision',[568,203,183,138],'Llegada al pasillo de las serpientes. ¿Interpretaste el enigma de la serpiente para saber cuál tiene la clave para continuar?','#ffe390',4);
+  add('wrongSnake','box',[819,231,193,66],'La serpiente incorrecta complica el recorrido del jugador.',mint,3.5);
+  add('clue','box',[579,407,193,65],'Lee el enigma y toca la serpiente correcta que te va a transmitir un mensaje con la clave.',mint,3.5);
+  add('wizard','decision',[806,371,183,137],'Pasillo bipartito. ¿Seguís al mago?','#ffe390',4);
+  add('stairs','box',[1043,367,192,65],'Te vas por las escaleras. Retraso del jugador. ¡El tiempo corre!',mint,3.5);
+  add('room','box',[1033,485,194,63],'Entrás a la habitación detrás de él.',mint,3.5);
+  add('wand','box',[1031,619,193,65],'Tenés que encontrar la varita mágica y descubrir al mago metamorfoseado.',mint,3.5);
+  add('fight','box',[745,624,193,65],'Luchás contra el mago con la varita mágica. Desmayo por accidente. Recobrás el conocimiento en el scriptorium. Tenés que reconocer los distintos objetos sobre la mesa.(test)',mint,3.5);
+  add('padlet','data',[423,499,168,104],'Las informaciones se pueden guardar en el Padlet que acompaña cada cuestionario o cada cápsula en caso de que se la consulte.','#c7d9e8',4);
+  add('end','terminal',[398,638,175,62],'Fin de la secuencia',orange,7.5);
+  for(const [x,y,text] of [[762,257,'Si no'],[663,355,'Si si'],[957,384,'Si no'],[982,446,'Si si']]){
+    add(text,'text',[x,y,40,15],text,'transparent',4);
+  }
+  const connect=(from,to,x1,y1,x2,y2)=>{
+    const a=nodes[from],b=nodes[to];
+    const [ax,ay]=attach(a,b),[bx,by]=attach(b,a);
+    const offset=(x,y,baseX,baseY)=>[(x-26)/2.4-baseX,originY+(y-8)/2.4-baseY];
+    data.edges.push([a.id,b.id,{curved:false,color:'#607b91',width:1.9,
+      startOffset:offset(x1,y1,ax,ay),endOffset:offset(x2,y2,bx,by)}]);
+  };
+  connect('start','cell',221,242,290,241);
+  connect('cell','snakes',492,255,569,258);
+  connect('snakes','wrongSnake',750,281,813,279);
+  connect('snakes','clue',662,343,663,405);
+  connect('clue','wizard',773,439,801,440);
+  connect('wizard','stairs',976,414,1010,387);
+  connect('wizard','room',970,458,1030,497);
+  connect('room','wand',1118,553,1118,613);
+  connect('wand','fight',1025,651,942,651);
+  connect('fight','padlet',740,650,600,573);
+  connect('fight','end',740,679,582,677);
+  const legendFrame=legend.find(item=>item.type==='frame');
+  if(legendFrame)place(legendFrame,1284,83,197,654);
+  for(const [index,label] of ['Inicio / fin','Acción','Decisión','Base de datos','Pregunta','Proceso'].entries()){
+    const item=legend.find(item=>item.text===label);
+    if(item)place(item,1299,[113,214,314,415,514,615][index],167,index===2?92:66);
+  }
+}
+const key='tablero-prototipado-v78';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1131,7 +1189,8 @@ const versions=[
   ['tablero-prototipado-v73',simplifySequenceEnding],
   ['tablero-prototipado-v74',finalizeCover],
   ['tablero-prototipado-v75',correctTeachingSheet],
-  ['tablero-prototipado-v76',matchMoodboardLayout]
+  ['tablero-prototipado-v76',matchMoodboardLayout],
+  ['tablero-prototipado-v77',matchFlowLayout]
 ];
 let state=readBoard(key);
 if(!state){
