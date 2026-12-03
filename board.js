@@ -919,10 +919,20 @@ function labelAssignmentLink(data){
 }
 function simplifySequenceEnding(data){
   for(const item of data.items){
-    if(item.type!=='terminal'||!/^Fin de la secuencia\b/i.test(item.text.trim()))continue;
+    if(item.type!=='terminal'||!/^Fin(?:$| de la secuencia\b)/i.test(item.text.trim()))continue;
     item.text='Fin de la secuencia';
     delete item.pageLink;
   }
+}
+function finalizeCover(data){
+  const label=data.items.find(item=>item.section==='cover'&&item.text==='Nombre del proyecto');
+  if(label){
+    data.items=data.items.filter(item=>item!==label);
+    data.edges=data.edges.filter(([from,to])=>from!==label.id&&to!==label.id);
+  }
+  const title=data.items.find(item=>item.section==='cover'&&item.icon==='swan');
+  if(title)title.text=title.text.replace(/ \(2\)$/,'');
+  simplifySequenceEnding(data);
 }
 function removeStoryboardPlaceholders(data){
   const back=data.items.find(item=>item.type==='data'&&!item.text.trim()&&item.fill===blue&&item.w===134&&item.h===129);
@@ -964,8 +974,11 @@ function removeEmptyStoryboardCards(data){
   data.items=data.items.filter(item=>!removed.has(item.id));
   data.edges=data.edges.filter(([from,to])=>!removed.has(from)&&!removed.has(to));
 }
-const key='tablero-prototipado-v74';
+const key='tablero-prototipado-v75';
 const readOnly=document.documentElement.classList.contains('read-only');
+if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
+  document.documentElement.classList.add('local-preview');
+}
 const types=new Set(['panel','frame','box','text','note','decision','action','terminal','data','image','guide','question','reference','swatch-label','media-reference','video','mood-photo','audio']);
 function valid(data){
   if(!Array.isArray(data?.items)||!Array.isArray(data.edges))return false;
@@ -1055,7 +1068,8 @@ const versions=[
   ['tablero-prototipado-v70',fitAssignmentHeading],
   ['tablero-prototipado-v71',addAssignmentLink],
   ['tablero-prototipado-v72',labelAssignmentLink],
-  ['tablero-prototipado-v73',simplifySequenceEnding]
+  ['tablero-prototipado-v73',simplifySequenceEnding],
+  ['tablero-prototipado-v74',finalizeCover]
 ];
 let state=readBoard(key);
 if(!state){
@@ -1065,7 +1079,7 @@ if(!state){
     if(state)break;
   }
   state??=initial;
-  if(state===initial)start=versions.findIndex(([,upgrade])=>upgrade===removeMoodboardPanel);
+  if(state===initial)start=0;
   for(const [,upgrade] of versions.slice(start))upgrade?.(state);
 }
 state=structuredClone(state);
@@ -1345,9 +1359,9 @@ function render(){
       institution.className='cover-institution';
       const module=document.createElement('span');
       module.className='cover-module';
-      module.textContent='CITEP- UBA · Módulo 4';
-      institution.append('Diplomatura en tecnologías inmersivas - ',module);
-      el.textContent=item.text.replace(/^MÓDULO 4\s*·\s*/i,'');
+      module.textContent='- CITEP- UBA · Módulo 4';
+      institution.append('Diplomatura en tecnologías inmersivas',document.createElement('br'),module);
+      el.textContent=item.text.replace(/^MÓDULO 4\s*·\s*/i,'').replace(/ · TRABAJO FINAL$/,'\n· TRABAJO FINAL');
       el.append(institution);
     }
     const flowHeading=item.type==='panel'&&/^flujo de navegaci[oó]n$/i.test(item.text.trim())&&
