@@ -1105,6 +1105,23 @@ function numberStoryboardScenes(data){
     .sort((a,b)=>a.y-b.y||a.x-b.x)
     .forEach((item,index)=>{item.text=`Escena ${index+1}`;});
 }
+function completeStoryboardCaptions(data){
+  const captions={
+    'esc6.png':'Uso mi llave',
+    'esc8bis.png':'Un peligro se acerca.',
+    'esc7.png':'Algo se esconde en el desorden.',
+    'esc10-nueva.png':'La lucha contra Baligant.',
+    'esc9.png':'Volviendo en sí.',
+    'esc10.png':'El manuscrito final.'
+  };
+  const cards=data.items.filter(item=>item.section==='cards');
+  for(const [src,text] of Object.entries(captions)){
+    const photo=cards.find(item=>item.type==='image'&&item.src===src);
+    if(!photo)continue;
+    const caption=storyboardCardParts(cards,photo).find(item=>item.y===photo.y+106&&item.text==='Escribí aquí');
+    if(caption)caption.text=text;
+  }
+}
 function correctTeachingSheet(data){
   for(const item of data.items){
     if(item.section!=='ped'||item.layout!=='reading')continue;
@@ -1223,7 +1240,7 @@ function matchFlowLayout(data){
     if(item)place(item,1299,[113,214,314,415,514,615][index],167,index===2?92:66);
   }
 }
-const key='tablero-prototipado-v90';
+const key='tablero-prototipado-v91';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1333,7 +1350,8 @@ const versions=[
   ['tablero-prototipado-v86',moveClutteredRoomRight],
   ['tablero-prototipado-v87',insertStoryboardPhoto8Bis],
   ['tablero-prototipado-v88',fillNinthStoryboardCard],
-  ['tablero-prototipado-v89',numberStoryboardScenes]
+  ['tablero-prototipado-v89',numberStoryboardScenes],
+  ['tablero-prototipado-v90',completeStoryboardCaptions]
 ];
 let state=readBoard(key);
 if(!state){
