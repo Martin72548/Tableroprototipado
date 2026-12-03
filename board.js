@@ -987,7 +987,54 @@ function correctTeachingSheet(data){
     }
   }
 }
-const key='tablero-prototipado-v76';
+function matchMoodboardLayout(data){
+  const moodItems=data.items.filter(item=>item.section==='mood');
+  const spatial=moodItems.find(item=>item.type==='frame'&&item.w===190);
+  if(!spatial)return;
+  const positions={
+    [astronautImage]:[-228,40,120,120*420/460],
+    [mapGuideImage]:[-145,64,140,140*355/460],
+    'moodboard/libro-abierto.png':[142,225],
+    'moodboard/manuscrito-en-mano.png':[96,269],
+    'moodboard/pergamino.png':[147,282],
+    'ENCIERRO':[37,91,38,19],
+    'PELIGRO':[136,65,34,19],
+    'LIBERACIÓN':[9,230,42,18],
+    'INVESTIGACIÓN / DEDUCCIÓN':[89,189,81,19]
+  };
+  const bends={
+    'castillo-de-noche':[-13,0], 'pasadizo-en-penumbra':[12,0],
+    'grupo-en-el-castillo':[-15,-9], 'antorchas':[-19,-2],
+    'personajes-medievales':[15,-5], 'abrazo':[-3,-22],
+    'manuscrito-en-mano':[-16,5], 'libro-abierto':[12,-7], 'pergamino':[25,0]
+  };
+  for(const item of moodItems){
+    const position=positions[item.src||item.text];
+    if(position){
+      const [x,y,w=item.w,h=item.h]=position;
+      Object.assign(item,{x:spatial.x+x,y:spatial.y+y,w,h});
+      if(item.type==='note')item.fontSize=5.5;
+    }
+    if(item.text==='Iluminación'){
+      item.text='Iluminación:\nIntenta recrear una iluminación sombría de interior de castillo, un poco amenazante.';
+      item.fontSize=4.5;
+    }else if(item.text==='Texturas'){
+      item.text='Texturas de piedra para las paredes, ambientes húmedos, texturas de telas, pergaminos.';
+      item.fontSize=4.5;
+    }else if(item.text==='Estilo: realista, ilustrado o abstracto'){
+      item.text='Estilo: realista.';
+      item.fontSize=4.5;
+    }else if(item.text.startsWith('Tono narrativo:')){
+      item.text=item.text.replace('preux chevalier','precador');
+    }
+  }
+  const photos=new Map(moodItems.filter(item=>item.type==='mood-photo').map(item=>[item.id,item.src.split('/').pop().replace(/\.png$/,'')]));
+  data.edges=data.edges.map(([from,to,style])=>{
+    const bendOffset=bends[photos.get(to)];
+    return bendOffset?[from,to,{...style,curved:true,color:'#607b91',width:2,bendOffset}]:style?[from,to,style]:[from,to];
+  });
+}
+const key='tablero-prototipado-v77';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1083,7 +1130,8 @@ const versions=[
   ['tablero-prototipado-v72',labelAssignmentLink],
   ['tablero-prototipado-v73',simplifySequenceEnding],
   ['tablero-prototipado-v74',finalizeCover],
-  ['tablero-prototipado-v75',correctTeachingSheet]
+  ['tablero-prototipado-v75',correctTeachingSheet],
+  ['tablero-prototipado-v76',matchMoodboardLayout]
 ];
 let state=readBoard(key);
 if(!state){
