@@ -990,6 +990,121 @@ function fillStoryboardDescriptions(data){
     if(description)Object.assign(description,{text:descriptions[index],fontSize:8});
   });
 }
+function addStoryboardSlots(data,positions=[[99,0],[198,0],[297,0],[0,157]]){
+  const fifth=data.items.find(item=>item.section==='cards'&&item.src==='esc5.png');
+  if(!fifth)return;
+  const cards=data.items.filter(item=>item.section==='cards');
+  const previousBottom=Math.max(...cards.map(item=>item.y+item.h));
+  const parts=[
+    [-17,17,'Escena',orange,'#172638',10],
+    [0,90,'Agregar imagen',pale,'#172638',8,'storyboard-slot'],
+    [90,16,'Descripción',navy,white,10],
+    [106,28,'Escribí aquí',white,'#172638',8]
+  ];
+  let bottom=previousBottom;
+  for(const [dx,dy] of positions){
+    for(const [offset,h,text,fill,ink,fontSize,layout] of parts){
+      const x=fifth.x+dx,y=fifth.y+dy+offset,w=fifth.w;
+      if(cards.some(item=>item.x===x&&item.y===y&&item.w===w&&item.h===h))continue;
+      data.items.push({id:crypto.randomUUID(),section:'cards',type:'box',x,y,w,h,text,fill,ink,fontSize,layout});
+      bottom=Math.max(bottom,y+h);
+    }
+  }
+  const assignment=data.items.filter(item=>item.section==='consigna');
+  const assignmentTop=Math.min(...assignment.map(item=>item.y));
+  const shift=Math.max(0,bottom+56-assignmentTop);
+  if(bottom>previousBottom&&shift)for(const item of assignment)item.y+=shift;
+}
+function insertSixthStoryboardPhoto(data){
+  insertStoryboardSlotPhoto(data,6);
+}
+function insertSeventhStoryboardPhoto(data){
+  insertStoryboardSlotPhoto(data,7);
+}
+function insertFinalStoryboardPhotos(data){
+  addStoryboardSlots(data,[[99,157]]);
+  insertStoryboardSlotPhoto(data,9);
+  insertStoryboardSlotPhoto(data,10);
+}
+function moveTenthStoryboardPhoto(data){
+  const cards=data.items.filter(item=>item.section==='cards');
+  const photo=cards.find(item=>item.layout==='storyboard-slot'&&item.src==='esc10.png');
+  const fifth=cards.find(item=>item.src==='esc5.png');
+  if(!photo||!fifth)return;
+  const slot=cards.find(item=>item.layout==='storyboard-slot'&&item.type==='box'&&!item.src&&
+    item.x===fifth.x+297&&item.y===fifth.y);
+  if(!slot)return;
+  const extraParts=[[-17,17,'Escena'],[90,16,'Descripción'],[106,28,'Escribí aquí']]
+    .map(([dy,h,text])=>cards.find(item=>item.type==='box'&&item.x===photo.x&&
+      item.y===photo.y+dy&&item.w===photo.w&&item.h===h&&item.text===text));
+  Object.assign(slot,{type:'image',src:photo.src,text:photo.text});
+  const extraIds=new Set([photo.id,...extraParts.map(item=>item?.id)]);
+  if(extraParts.every(Boolean)&&!data.edges.some(([from,to])=>extraIds.has(from)||extraIds.has(to))){
+    data.items=data.items.filter(item=>!extraIds.has(item.id));
+  }else{
+    Object.assign(photo,{type:'box',text:'Agregar imagen'});
+    delete photo.src;
+  }
+}
+function insertStoryboardSlotPhoto(data,number,src=`esc${number}.png`){
+  const slot=data.items.filter(item=>item.section==='cards'&&item.layout==='storyboard-slot')
+    .sort((a,b)=>a.y-b.y||a.x-b.x)[number-6];
+  if(slot?.type==='box'&&!slot.src){
+    Object.assign(slot,{type:'image',src,text:`Escena ${number}`});
+  }
+}
+function insertStoryboardPhoto8Bis(data){
+  insertStoryboardSlotPhoto(data,7,'esc8bis.png');
+}
+function fillNinthStoryboardCard(data){
+  insertStoryboardSlotPhoto(data,9,'esc10-nueva.png');
+}
+function storyboardCardParts(cards,slot){
+  return cards.filter(item=>item===slot||(item.type==='box'&&item.x===slot.x&&
+    item.w===slot.w&&[[-17,17],[90,16],[106,28]].some(([dy,h])=>item.y===slot.y+dy&&item.h===h)));
+}
+function placeFinalStoryboardScene(data){
+  const cards=data.items.filter(item=>item.section==='cards');
+  const manuscript=cards.find(item=>item.layout==='storyboard-slot'&&item.src==='esc10.png');
+  const preceding=cards.find(item=>item.layout==='storyboard-slot'&&item.src==='esc9.png');
+  if(!manuscript||!preceding||manuscript.y>=preceding.y)return;
+  const manuscriptParts=storyboardCardParts(cards,manuscript),precedingParts=storyboardCardParts(cards,preceding);
+  const {x,y}=manuscript;
+  const nextX=preceding.x+198,nextY=preceding.y;
+  if(cards.some(item=>item.x===nextX&&item.y>=nextY-17&&item.y<nextY+134))return;
+  const dx=nextX-manuscript.x,dy=nextY-manuscript.y;
+  const priorDx=x-preceding.x,priorDy=y-preceding.y;
+  for(const item of manuscriptParts){item.x+=dx;item.y+=dy;}
+  for(const item of precedingParts){item.x+=priorDx;item.y+=priorDy;}
+  addStoryboardSlots(data,[[0,157],[99,157]]);
+}
+function placeFaintedPrisonerBeforeManuscript(data){
+  const cards=data.items.filter(item=>item.section==='cards');
+  const prisoner=cards.find(item=>item.src==='esc9.png');
+  const manuscript=cards.find(item=>item.src==='esc10.png');
+  if(!prisoner||!manuscript)return;
+  const target=cards.find(item=>item.layout==='storyboard-slot'&&item.x===manuscript.x-99&&item.y===manuscript.y);
+  if(!target||target===prisoner)return;
+  swapStoryboardCards(cards,prisoner,target);
+}
+function moveClutteredRoomRight(data){
+  const cards=data.items.filter(item=>item.section==='cards');
+  const room=cards.find(item=>item.src==='esc7.png');
+  if(!room)return;
+  const target=cards.find(item=>item.layout==='storyboard-slot'&&item.x===room.x+99&&item.y===room.y);
+  if(target)swapStoryboardCards(cards,room,target);
+}
+function swapStoryboardCards(cards,first,second){
+  const firstParts=storyboardCardParts(cards,first),secondParts=storyboardCardParts(cards,second);
+  const dx=second.x-first.x,dy=second.y-first.y;
+  for(const item of firstParts){item.x+=dx;item.y+=dy;}
+  for(const item of secondParts){item.x-=dx;item.y-=dy;}
+}
+function numberStoryboardScenes(data){
+  data.items.filter(item=>item.section==='cards'&&item.type==='box'&&item.text==='Escena')
+    .sort((a,b)=>a.y-b.y||a.x-b.x)
+    .forEach((item,index)=>{item.text=`Escena ${index+1}`;});
+}
 function correctTeachingSheet(data){
   for(const item of data.items){
     if(item.section!=='ped'||item.layout!=='reading')continue;
@@ -1108,7 +1223,7 @@ function matchFlowLayout(data){
     if(item)place(item,1299,[113,214,314,415,514,615][index],167,index===2?92:66);
   }
 }
-const key='tablero-prototipado-v79';
+const key='tablero-prototipado-v90';
 const readOnly=document.documentElement.classList.contains('read-only');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){
   document.documentElement.classList.add('local-preview');
@@ -1207,7 +1322,18 @@ const versions=[
   ['tablero-prototipado-v75',correctTeachingSheet],
   ['tablero-prototipado-v76',matchMoodboardLayout],
   ['tablero-prototipado-v77',matchFlowLayout],
-  ['tablero-prototipado-v78',fillStoryboardDescriptions]
+  ['tablero-prototipado-v78',fillStoryboardDescriptions],
+  ['tablero-prototipado-v79',addStoryboardSlots],
+  ['tablero-prototipado-v80',insertSixthStoryboardPhoto],
+  ['tablero-prototipado-v81',insertSeventhStoryboardPhoto],
+  ['tablero-prototipado-v82',insertFinalStoryboardPhotos],
+  ['tablero-prototipado-v83',moveTenthStoryboardPhoto],
+  ['tablero-prototipado-v84',placeFinalStoryboardScene],
+  ['tablero-prototipado-v85',placeFaintedPrisonerBeforeManuscript],
+  ['tablero-prototipado-v86',moveClutteredRoomRight],
+  ['tablero-prototipado-v87',insertStoryboardPhoto8Bis],
+  ['tablero-prototipado-v88',fillNinthStoryboardCard],
+  ['tablero-prototipado-v89',numberStoryboardScenes]
 ];
 let state=readBoard(key);
 if(!state){
@@ -1348,7 +1474,7 @@ function render(){
     el.style.setProperty('--ink',item.ink);
     const storyboardPhoto=storyboardPhotos.indexOf(item.src);
     const animatedIllustration=[steamshipImage,astronautImage,mapGuideImage,narrativeSceneImage,coastalStoryImage,grandfatherImage,storyboardIllustration].includes(item.src);
-    if(item.href!==galleryUrl&&item.type==='image'&&(item.src==='pasadizocastillo.png'||animatedIllustration||storyboardPhoto>=0||/^data:image\/(png|jpeg|webp|gif);base64,/.test(item.src))){
+    if(item.href!==galleryUrl&&item.type==='image'&&(item.src==='pasadizocastillo.png'||item.layout==='storyboard-slot'||animatedIllustration||storyboardPhoto>=0||/^data:image\/(png|jpeg|webp|gif);base64,/.test(item.src))){
       if(animatedIllustration)el.classList.add('animated-illustration');
       if(item.src===astronautImage){
         el.classList.add('astronaut-illustration');
@@ -1358,7 +1484,7 @@ function render(){
       img.src=item.src===astronautImage?astronautImage+'?v=5':item.src===mapGuideImage?mapGuideImage+'?v=6':item.src===storyboardIllustration?item.src+'?v=4':item.src===grandfatherImage?item.src+'?v=3':animatedIllustration?item.src+'?v=2':item.src==='esc5.png'?'esc5.png?v=2':item.src;
       img.alt=item.src===steamshipImage?'Barco a vapor de cuatro chimeneas':item.text||(storyboardPhoto>=0?'Escena '+(storyboardPhoto+1):'');
       el.append(img);
-      if(storyboardPhoto>=0){
+      if(storyboardPhoto>=0||item.layout==='storyboard-slot'){
         el.classList.add('storyboard-photo');
         const expand=document.createElement('button');
         expand.type='button';
@@ -2063,7 +2189,8 @@ $('file').onchange=async e=>{
       const reader=new FileReader();
       reader.onload=()=>{
         const item=find(slot);
-        if(item?.type==='reference'||item?.type==='mood-photo'||item?.href===galleryUrl)change(()=>Object.assign(item,{type:item.type==='mood-photo'?'mood-photo':'image',src:reader.result}));
+        if(item?.layout==='storyboard-slot')change(()=>Object.assign(item,{type:'image',src:reader.result,text:'Escena del storyboard'}));
+        else if(item?.type==='reference'||item?.type==='mood-photo'||item?.href===galleryUrl)change(()=>Object.assign(item,{type:item.type==='mood-photo'?'mood-photo':'image',src:reader.result}));
         else create('image',reader.result);
       };
       reader.onerror=()=>tell('No se pudo leer la imagen.');
