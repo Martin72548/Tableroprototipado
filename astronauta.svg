@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 420" role="img" aria-labelledby="title">
+  <title id="title">Astronauta que mira hacia adelante con un hilo flotando detrás</title>
+  <defs>
+    <linearGradient id="suit" x2=".24" y2="1">
+      <stop stop-color="#e9dfc4"/>
+      <stop offset=".46" stop-color="#baaf93"/>
+      <stop offset="1" stop-color="#777364"/>
+    </linearGradient>
+    <linearGradient id="visor" x2=".85" y2="1">
+      <stop stop-color="#778682"/>
+      <stop offset=".42" stop-color="#384747"/>
+      <stop offset="1" stop-color="#252824"/>
+    </linearGradient>
+    <filter id="pigment" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".059 .148" numOctaves="3" seed="6" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="paint"/>
+      <feColorMatrix in="paper" type="saturate" values="0" result="gray"/>
+      <feBlend in="paint" in2="gray" mode="multiply" result="grain"/>
+      <feComposite in="grain" in2="paint" operator="in"/>
+    </filter>
+    <filter id="wash" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="2.3"/>
+    </filter>
+  </defs>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 6;5 -5;0 6" dur="5.6s" repeatCount="indefinite"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-3 278 196;3 278 196;-3 278 196" dur="5.6s" repeatCount="indefinite"/>
+      <g transform="rotate(-18 280 206)" filter="url(#pigment)" stroke="#4c4940" stroke-width="3.5" stroke-linejoin="round">
+        <path d="M227 144Q219 135 232 126L271 119Q283 119 289 132L305 220Q304 234 291 239L239 240Q224 235 222 220Z" fill="#716f60"/>
+        <path d="M228 154Q243 156 242 180L233 219Q226 233 209 223L184 199L195 178L211 189Z" fill="url(#suit)"/>
+        <path d="M192 199Q184 203 177 194Q172 186 175 176Q180 168 186 174L195 180Z" fill="#a39475"/>
+        <path d="M282 231Q295 221 308 239L325 265L357 256L370 273Q365 283 350 287L323 293Q307 298 298 287L272 263Z" fill="url(#suit)"/>
+        <path d="M355 258Q369 248 376 249L394 258Q403 272 394 284L373 283L359 278Z" fill="#625b49"/>
+        <path d="M249 233Q262 226 280 241L276 271L254 295L255 324L230 331L221 298Q221 285 228 277L238 260Z" fill="url(#suit)"/>
+        <path d="M254 319L260 335Q257 347 242 351L213 351Q204 341 214 332L231 323Z" fill="#625b49"/>
+        <path d="M247 142Q269 130 302 143Q321 148 329 173L322 225Q315 249 297 254L254 251Q238 247 234 229L229 181Q227 151 247 142Z" fill="url(#suit)"/>
+        <path d="M310 154Q323 147 336 163L348 181L367 171L378 190L353 209Q338 215 326 204L304 181" fill="url(#suit)"/>
+        <path d="M366 172L376 160Q386 153 394 160Q400 167 394 177L378 191Z" fill="#a39475"/>
+        <path d="M247 157Q274 146 309 155L314 170Q277 181 244 167Z" fill="#857861"/>
+        <path d="M243 117Q234 81 260 62Q289 41 319 58Q346 72 352 105Q354 141 325 157Q298 173 267 157Q250 145 243 117Z" fill="url(#suit)"/>
+        <path d="M287 89Q312 68 336 81Q358 92 357 118Q356 138 334 148Q313 156 292 144Q275 134 277 115Q278 99 287 89Z" fill="url(#visor)"/>
+        <path d="M288 106Q312 81 337 93Q345 99 349 106Q326 99 311 106Q298 112 286 124Z" fill="#bec2a8" opacity=".68" stroke="none" filter="url(#wash)"/>
+        <path d="M247 119Q240 122 242 134L250 141L258 135L256 123Z" fill="#847959"/>
+        <path d="M249 182Q265 177 282 182L286 208L250 213Z" fill="#625d50"/>
+        <path d="M256 189L271 187M254 199L267 197" fill="none" stroke="#d4caab" stroke-width="3"/>
+        <circle cx="276" cy="199" r="3" fill="#d0a469" stroke="none"/>
+        <path d="M242 221Q275 229 316 216M230 301L250 297M324 274l-4 14M204 184l-8 13M358 180l9 14" fill="none" stroke="#7a725d" opacity=".82"/>
+      </g>
+    </g>
+  </g>
+</svg>

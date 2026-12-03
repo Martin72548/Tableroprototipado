@@ -1,0 +1,232 @@
+﻿<!doctype html>
+<html lang="es" class="read-only">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de prototipado</title>
+<link rel="icon" type="image/svg+xml" href="swan.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#182538;background:#eef1f4}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #d5dde5;border-radius:7px;padding:7px 10px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#e1efff}header,footer{position:absolute;z-index:3;background:#fff;border:1px solid #d5dde5;border-radius:12px;padding:8px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;box-shadow:0 3px 15px #19253414}header{top:10px;left:10px;right:10px}header strong{margin:0 10px}footer{right:10px;bottom:10px}#view{position:fixed;inset:0;overflow:hidden;touch-action:none;background-image:linear-gradient(#dce2e8 1px,transparent 1px),linear-gradient(90deg,#dce2e8 1px,transparent 1px);cursor:grab}#world{position:absolute;transform-origin:0 0;width:1px;height:1px}#links{z-index:2;position:absolute;overflow:visible;width:1px;height:1px;pointer-events:none}.connector-handle{fill:#fff;stroke:#2876e8;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:all;cursor:grab}.connector-handle:active{cursor:grabbing}.connector-hit{pointer-events:stroke;cursor:pointer}.item{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;overflow:hidden;padding:5px;border:1px solid #243c5627;background:var(--fill);color:var(--ink);line-height:1.18;cursor:move;user-select:none}.item.text{z-index:3;background:transparent;border-color:transparent;align-items:flex-start;justify-content:flex-start;text-align:left;padding:2px}.item.text{min-height:1.3em}.item.text.selected{overflow:visible}.text-drag-handle{position:absolute;top:-1em;left:0;display:grid;place-items:center;min-width:1.35em;height:1.2em;border-radius:3px;background:#2876e8;color:#fff;font:700 14px/1 system-ui;cursor:grab}.text-drag-handle:active{cursor:grabbing}.placing-text,.placing-text .item{cursor:crosshair}.item.board-backdrop{z-index:0}.item.box{font-size:12px}.item.ficha-copy{font-size:6.5px;text-align:left;align-items:flex-start;justify-content:flex-start;overflow:hidden;line-height:1.24;overflow-wrap:anywhere}.caption{padding:2px 3px;font-weight:700}.item{overflow-wrap:anywhere}.panel{align-items:flex-start;justify-content:flex-start;text-align:left;padding:10px;font-weight:750}.item.cover{padding:13px 15px}.note{box-shadow:0 3px 6px #162f5625}.decision{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:5px 12px}.action{clip-path:polygon(17% 0,100% 0,83% 100%,0 100%);padding-inline:15px}.terminal{border-radius:7px}.item.linked-terminal{flex-direction:column;gap:1px;padding:1px;line-height:1.05}.terminal-link{flex:none;font-size:6.5px;padding:1px 3px}.data{border-radius:50% / 24%}.media-reference{font-size:6.5px;font-weight:650;align-items:flex-end;overflow-wrap:anywhere;padding:3px;border-radius:2px}.reference,.swatch-label{font-size:6px}.reference{border-style:dashed}.item.swatch-label{padding:0 1px;border:none;line-height:1.16;align-items:flex-start}.item.note{font-size:7px}.guide{font-size:7.5px;text-align:left;align-items:flex-start;justify-content:flex-start;padding:2px;border:none}.question{background:linear-gradient(90deg,transparent 16%,#4b79a7 17%,transparent 18%,transparent 82%,#4b79a7 83%,transparent 84%),var(--fill)}.data::before,.data::after{content:"";position:absolute;left:-1px;right:-1px;height:31%;border:1px solid #607b9177;border-radius:50%;pointer-events:none}.data::before{top:-1px}.data::after{bottom:-1px}.frame{pointer-events:none}.selected{outline:3px solid #2876e8;outline-offset:2px}.item img{width:100%;height:100%;object-fit:contain;pointer-events:none}.item.mood-photo{padding:0;border:0;background:transparent}.item.gallery-card{flex-direction:column;gap:2px;padding:2px}.gallery-card img{flex:1;min-height:0}.gallery-link{flex:none;display:inline-block;border-radius:3px;background:#15324b;color:#fff;padding:2px 5px;font-size:8px;text-decoration:none}.gallery-link:hover,.gallery-link:focus-visible{text-decoration:underline}.item.audio{display:flex;flex-direction:column;gap:7px;padding:3px 1px;line-height:1.08;font-weight:650}.item.audio .video-controls{flex-shrink:0}.item.audio .video-controls{gap:4px}.item.audio .video-controls button{font-size:6px;min-width:0;padding:1px 2px}.item.audio audio{display:none}.item.video{padding:2px;background:#0c1729;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2px}.item.mood-video{grid-template-rows:auto minmax(0,1fr) auto;background:#fff;line-height:1.1;font-weight:650}.item.mood-video .video-controls{gap:2px}.item.mood-video .video-controls button{min-width:0;font-size:6px;padding:1px 2px}.item video{display:block;width:100%;height:100%;object-fit:contain;cursor:default}.video-controls{display:flex;justify-content:center;gap:3px}.video-controls button{min-width:25px;padding:1px 3px;font-size:7px;line-height:1.15;border-radius:3px;white-space:nowrap}.item img.swan{display:inline-block;width:1.9em;height:1.4em;vertical-align:-0.31em}dialog{border:1px solid #ccd7e0;border-radius:12px;max-width:90vw}textarea{width:min(420px,76vw);display:block;margin:10px 0;font:inherit}button:disabled{opacity:.45}#status{padding-inline:6px;font-size:12px}
+.gallery-link.inline-page-link{display:inline;background:transparent;color:#003a9b;padding:0;font-size:inherit;text-decoration:underline;cursor:pointer}
+.read-only header > :not(strong){display:none}
+.read-only #view .item,.read-only #view .connector-hit{cursor:grab}
+.flow-map{position:absolute;z-index:0;pointer-events:none;background:linear-gradient(#fff8f1a6,#fff8f1a6),url("mapa-monstruos-marinos.jpg") center/cover no-repeat}
+.item.flow-map-panel{background:transparent}
+.item.storyboard-photo{padding:0}
+.item.storyboard-photo img{position:absolute;inset:0;display:block;object-fit:contain}
+.item .storyboard-expand{position:absolute;top:3px;right:3px;width:17px;height:17px;padding:0;border-radius:4px;font:700 12px/1 system-ui;background:#ffb799;color:#172638}
+.item .storyboard-expand:hover,.item .storyboard-expand:focus-visible{background:#fff0e5}
+#storyboard-preview{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:12px;border:0;border-radius:0;background:#0d1728}
+#storyboard-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+#storyboard-preview form{justify-self:end}
+#storyboard-preview img{display:block;width:100%;height:100%;object-fit:contain}
+#view:fullscreen{background-color:#eef1f4}
+.section-fullscreen{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  margin-left:7px;
+  padding:0;
+  border:1px solid #f3ad91;
+  border-radius:5px;
+  background:#ffb799;
+  color:#172638;
+  font:700 14px/1 system-ui;
+}
+.section-fullscreen:hover,.section-fullscreen:focus-visible{background:#fff0e5}
+.item.flow-heading{
+  min-width:160px;
+  align-items:center;
+  white-space:nowrap;
+}
+.flow-heading .section-fullscreen{
+  width:13px;
+  height:13px;
+  margin-left:5px;
+  border-radius:3px;
+  font-size:9px;
+}
+.item.animated-illustration{
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.item.astronaut-illustration.selected{outline:none}
+.item.astronaut-illustration img{object-position:left top}
+.item.realistic-style-card{
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  justify-items:center;
+  align-items:center;
+  gap:2px;
+  padding:2px;
+}
+.mood-item .section-fullscreen{
+  width:14px;
+  height:14px;
+  margin-left:4px;
+  border-radius:3px;
+  font-size:10px;
+}
+.item.video:fullscreen{
+  background:#0b1528;
+  padding:12px;
+  gap:8px;
+}
+.item.video:fullscreen .video-controls button{font-size:14px;padding:5px 10px}
+.video-controls .video-fullscreen{background:#ffb799;color:#172638;font-weight:700}
+.item.ficha-item.panel{
+  border-color:#4d587a;
+  border-radius:10px;
+  background:radial-gradient(ellipse at 100% 0%,#453d6c,transparent 65%),linear-gradient(145deg,#16223b,#0b1528 78%);
+  box-shadow:0 5px 13px #101a353b;
+  color:#fff5eb;
+}
+.item.ficha-heading{
+  border-color:#6b7296;
+  border-radius:6px 6px 2px 2px;
+  background:linear-gradient(110deg,#263858,#3f3e66);
+  color:#fff5eb;
+}
+.item.ficha-intro,.item.ficha-item.ficha-copy{
+  border-color:#eadbdb;
+  background:#fffaf4;
+  color:#172638;
+}
+.item.ficha-item.ficha-copy{background:linear-gradient(155deg,#fffaf4,#f4f0fb)}
+.item.ficha-item.caption{
+  border-color:#ffba9d;
+  border-radius:2px 2px 6px 6px;
+  background:#ffb799;
+  color:#26324b;
+}
+.item.ficha-item.image,.item.ficha-item.video{
+  box-shadow:0 0 0 1px #555a80,0 2px 5px #101a3540;
+}
+.item.mood-item.frame{
+  border-color:#c6c5dc;
+  border-radius:9px;
+  background:linear-gradient(145deg,#fff7ee,#eeedf9);
+}
+.item.mood-item.panel{
+  border-color:#595f87;
+  border-radius:8px;
+  background:radial-gradient(ellipse at 100% 0%,#413964,transparent 72%),#14213a;
+  color:#ffd1b7;
+}
+.item.mood-item.panel:has(>.section-fullscreen){
+  padding:6px 8px;
+  line-height:1.08;
+  align-items:center;
+}
+.item.mood-item.note{
+  border-color:#9a95b8;
+  border-radius:4px;
+  box-shadow:0 2px 4px #25224126;
+}
+.item.mood-item.mood-photo,.item.mood-item.image,.item.mood-item.video,.item.mood-item.audio{
+  box-shadow:0 0 0 1px #77739a,0 2px 5px #25224140;
+}
+.item.mood-item.animated-illustration{box-shadow:none}
+.astronaut-thread{
+  fill:none;
+  stroke:#827454;
+  stroke-linecap:round;
+  pointer-events:none;
+}
+.mood-item .video-controls button{
+  border-color:#dca98f;
+  background:#ffdfca;
+  color:#24223b;
+}
+.mood-item .video-controls button:hover,.mood-item .video-controls button:focus-visible{
+  background:#ffb799;
+}
+.item.cover{
+  padding:30px 70px 0 15px;
+  border:1px solid #4d587a;
+  border-radius:11px;
+  background:radial-gradient(ellipse at 100% 4%,#3d3867 0,transparent 67%),linear-gradient(145deg,#111b33,#0b1528 75%);
+  box-shadow:0 6px 15px #101a3545;
+  color:#e1e6fb;
+  line-height:1.15;
+  letter-spacing:.08em;
+}
+.item.cover::after{
+  content:"";
+  position:absolute;
+  top:41px;
+  right:15px;
+  width:47px;
+  height:37px;
+  background:url("swan.svg?v=4") center/contain no-repeat;
+  pointer-events:none;
+}
+.item.cover-title,.item.cover-credit,.item.cover-hint{
+  justify-content:flex-start;
+  text-align:left;
+  border:0;
+  padding:0;
+  background:transparent;
+  color:#fff7ef;
+}
+.item.cover-title{
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  margin-top:5px;
+  padding-top:4px;
+  gap:2px;
+  line-height:1.12;
+}
+.cover-title strong{font-size:1.38em;letter-spacing:-.025em}
+.cover-title span{color:#ffc7a9}
+.cover-institution{
+  position:absolute;
+  top:8px;
+  left:15px;
+  right:62px;
+  color:#e1e6fb;
+  font-size:7.5px;
+  line-height:1.05;
+  font-weight:600;
+  letter-spacing:.025em;
+  pointer-events:none;
+}
+.cover-module{white-space:nowrap}
+.item.cover-credit{
+  border-top:1px solid #9ba8d34d;
+  color:#e0e6fa;
+  font-weight:650;
+}
+.item.cover-hint{
+  justify-content:flex-end;
+  text-align:right;
+  color:#ffcca9;
+  font-size:6px!important;
+  font-weight:650;
+}
+</style>
+<header><strong>Tablero de prototipado</strong><button id="pan" aria-pressed="false">Mano</button><button id="text-tool" aria-pressed="false">Texto</button><button data-add="note">Nota</button><select id="shape" aria-label="Tipo de forma"><option value="">Forma</option><option value="box">Rectángulo</option><option value="decision">Decisión</option><option value="action">Acción</option><option value="terminal">Inicio / fin</option><option value="data">Base de datos</option><option value="question">Pregunta</option></select><button id="connect" aria-pressed="false">Conectar</button><button id="image">Imagen</button><button id="edit">Editar</button><input id="color" aria-label="Color de fondo" type="color" value="#b5d0ff"><button id="copy-item" title="Ctrl+C" aria-keyshortcuts="Control+C Meta+C">Copiar</button><button id="paste-item" title="Ctrl+V" aria-keyshortcuts="Control+V Meta+V">Pegar</button><button id="duplicate">Duplicar</button><button id="remove">Borrar</button><button id="undo">Deshacer</button><button id="redo">Rehacer</button><button id="export">Exportar</button><button id="import">Importar</button><input id="file" type="file" hidden><span id="status" role="status">Doble clic para editar</span></header>
+<div id="view" aria-label="Lienzo"><div id="world"><svg id="links" aria-hidden="true"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#607b91"/></marker><marker id="mood-arrow" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="4" refX="3.5" refY="2" orient="auto"><path d="M.6 .65 3.5 2 .6 3.35" fill="none" stroke="#000" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g id="paths"></g></svg></div></div>
+<footer><span id="section-step" aria-live="polite"></span><button id="out" aria-label="Alejar">−</button><span id="zoom"></span><button id="in" aria-label="Acercar">+</button><button id="fit">Ver todo</button><select id="jump" aria-label="Ir a sección"><option value="">Ir a sección</option><option value="cover">Portada</option><option value="ped">Ficha pedagógica</option><option value="mood">Moodboard</option><option value="flow">Flujo de navegación</option><option value="cards">Storyboard</option><option value="consigna">Consigna</option></select></footer>
+<dialog id="editor"><form method="dialog"><label for="copy">Editar contenido</label><textarea id="copy" rows="5"></textarea><p id="page-link-row" hidden><label for="page-link">Enlace a la p&#225;gina</label> <input id="page-link" type="url" pattern="https?://.+" placeholder="https://ejemplo.com"></p><label for="width">Ancho</label> <input id="width" type="number" min="12" max="4000" required> <label for="height">Alto</label> <input id="height" type="number" min="12" max="4000" required><p><label for="font-size">Tamaño de letra</label> <input id="font-size" type="number" min="3.5" max="120" step="0.5" required> px</p><p><button value="cancel" formnovalidate>Cancelar</button> <button value="save">Guardar</button></p></form></dialog>
+<dialog id="edge-editor"><form method="dialog">
+<label for="edge-from">Origen</label> <select id="edge-from"></select>
+<p><label for="edge-to">Destino</label> <select id="edge-to"></select></p>
+<p><label for="edge-color">Color</label> <input type="color" id="edge-color">
+<label for="edge-width">Grosor</label> <input id="edge-width" type="number" min="0.5" max="6" step="0.1" required></p>
+<p><label><input id="edge-curve" type="checkbox"> Flecha curva</label></p>
+<button value="cancel" formnovalidate>Cancelar</button> <button value="save">Guardar</button>
+</form></dialog>
+<dialog id="storyboard-preview" aria-label="Escena a pantalla completa">
+  <form method="dialog"><button autofocus aria-label="Cerrar pantalla completa">×</button></form>
+  <img alt="">
+</dialog>
+<script src="board.js?v=98"></script>
+</html>
+
+
+
+
