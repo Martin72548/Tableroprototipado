@@ -1744,6 +1744,9 @@ function render(){
       attributes['stroke-width']=style.width;
       if(!customBend&&(curved||a.section!=='mood'||b.section!=='mood'))attributes['marker-end']='url(#mood-arrow)';
     }
+    if(a.section==='mood'&&b.section==='mood'&&attributes['marker-end']==='url(#arrow)'){
+      attributes['marker-end']='url(#mood-triangle)';
+    }
     const hit=connector.cloneNode();
     for(const [key,value] of Object.entries(attributes)){
       connector.setAttribute(key,value);
